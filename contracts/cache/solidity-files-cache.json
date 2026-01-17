@@ -1,0 +1,113 @@
+{
+  "_format": "hh-sol-cache-2",
+  "files": {
+    "/Users/zhongshan/Desktop/Chain-Record/contracts/src/ContentClaimRegistry.sol": {
+      "lastModificationDate": 1768628911881,
+      "contentHash": "a479217cce347b2c25dcc277cc426691",
+      "sourceName": "src/ContentClaimRegistry.sol",
+      "solcConfig": {
+        "version": "0.8.20",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "evmVersion": "paris",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": [
+        "ContentClaimRegistry"
+      ]
+    },
+    "/Users/zhongshan/Desktop/Chain-Record/contracts/src/ProfileRegistry.sol": {
+      "lastModificationDate": 1768628911882,
+      "contentHash": "720d0fda111537d6ce28285c5f607e04",
+      "sourceName": "src/ProfileRegistry.sol",
+      "solcConfig": {
+        "version": "0.8.20",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "evmVersion": "paris",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": [
+        "ProfileRegistry"
+      ]
+    },
+    "/Users/zhongshan/Desktop/Chain-Record/contracts/src/SocialAccountRegistry.sol": {
+      "lastModificationDate": 1768628911882,
+      "contentHash": "1235d7e8a023b4b7fc7eea7c07ea1e8a",
+      "sourceName": "src/SocialAccountRegistry.sol",
+      "solcConfig": {
+        "version": "0.8.20",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "evmVersion": "paris",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": [
+        "SocialAccountRegistry"
+      ]
+    }
+  }
+}

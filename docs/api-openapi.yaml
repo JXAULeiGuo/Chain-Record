@@ -1,0 +1,58 @@
+openapi: 3.0.3
+info:
+  title: LinkChain BaaS API
+  version: "1.0"
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+    components:
+    securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: { type: object, additionalProperties: true }
+        requestId: { type: string }
+    paths:
+    /me:
+    get:
+      summary: Get current user
+      responses:
+        "200":
+          description: OK
+    /claims:
+    post:
+      summary: Create a claim (async)
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "202":
+          description: Accepted
+    /verify:
+    post:
+      summary: Verify a URL (and optional snapshot)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: OK

@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: linkchain-config
+  namespace: app-system
+data:
+  DB_HOST: "postgresql"
+  DB_PORT: "5432"
+  DB_USER: "linkchain"
+  DB_NAME: "linkchain_db"
+  BESU_RPC_URL: "http://besu-rpc.chain-system:8545"
+  BESU_WS_URL: "ws://besu-rpc.chain-system:8546"
+  WEB3SIGNER_URL: "http://web3signer.signing-system:9000"
+  OIDC_ISSUER: "http://keycloak.iam-system:8080/auth/realms/linkchain"
+  JWKS_URL: "http://keycloak.iam-system:8080/auth/realms/linkchain/protocol/openid-connect/certs"
+  ENVIRONMENT: "production"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: linkchain-secrets
+  namespace: app-system
+type: Opaque
+stringData:
+  DB_PASSWORD: "changeme"
+  OIDC_CLIENT_ID: "linkchain-api"
+  OIDC_CLIENT_SECRET: "changeme"

@@ -1,0 +1,88 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: linkchain-postgres
+    environment:
+      POSTGRES_USER: linkchain
+      POSTGRES_PASSWORD: changeme
+      POSTGRES_DB: linkchain_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - linkchain
+
+  # Besu Blockchain
+  besu:
+    image: hyperledger/besu:latest
+    container_name: linkchain-besu
+    command:
+      - --network=dev
+      - --rpc-http-enabled
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-port=8545
+      - --rpc-ws-enabled
+      - --rpc-ws-host=0.0.0.0
+      - --rpc-ws-port=8546
+      - --rpc-http-cors-origins=*
+    ports:
+      - "8545:8545"
+      - "8546:8546"
+      - "30303:30303"
+    networks:
+      - linkchain
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8545"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Web3Signer (可选 - 如需启用，请拉取正确的镜像)
+  # web3signer:
+  #   image: consensys/web3signer:latest
+  #   container_name: linkchain-web3signer
+  #   command:
+  #     - eth1
+  #     - --http-listen-port=9000
+  #     - --http-listen-host=0.0.0.0
+  #   ports:
+  #     - "9000:9000"
+  #   depends_on:
+  #     - besu
+  #   networks:
+  #     - linkchain
+
+  # Backend API (使用官方 Go 镜像，后续可替换为构建的镜像)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: linkchain-api
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: linkchain
+      DB_PASSWORD: changeme
+      DB_NAME: linkchain_db
+      BESU_RPC_URL: http://besu:8545
+      BESU_WS_URL: ws://besu:8546
+      WEB3SIGNER_URL: http://web3signer:9000
+      PORT: 8080
+      ENVIRONMENT: development
+    depends_on:
+      - postgres
+      - besu
+    networks:
+      - linkchain
+
+volumes:
+  postgres_data:
+  go_modules_cache:
+
+networks:
+  linkchain:
+    driver: bridge

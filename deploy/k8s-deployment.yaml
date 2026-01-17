@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: linkchain-api
+  namespace: app-system
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: linkchain-api
+  template:
+    metadata:
+      labels:
+        app: linkchain-api
+    spec:
+      containers:
+      - name: api
+        image: linkchain/api:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+          name: http
+        envFrom:
+        - configMapRef:
+            name: linkchain-config
+        - secretRef:
+            name: linkchain-secrets
+        env:
+        - name: PORT
+          value: "8080"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: linkchain-api
+  namespace: app-system
+spec:
+  selector:
+    app: linkchain-api
+  ports:
+  - port: 80
+    targetPort: 8080
+    protocol: TCP
+  type: ClusterIP

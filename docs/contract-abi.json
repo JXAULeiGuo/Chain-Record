@@ -1,0 +1,132 @@
+{
+  "ContentClaimRegistry": [
+    {
+      "type": "event",
+      "name": "ClaimCreated",
+      "anonymous": false,
+      "inputs": [
+        { "indexed": true,  "name": "claimId",     "type": "bytes32" },
+        { "indexed": true,  "name": "owner",       "type": "address" },
+        { "indexed": true,  "name": "tenantId",    "type": "bytes32" },
+        { "indexed": false, "name": "platform",    "type": "bytes32" },
+        { "indexed": false, "name": "accountRef",  "type": "bytes32" },
+        { "indexed": false, "name": "urlHash",     "type": "bytes32" },
+        { "indexed": false, "name": "contentHash", "type": "bytes32" },
+        { "indexed": false, "name": "createdAt",   "type": "uint64" }
+      ]
+    },
+    {
+      "type": "event",
+      "name": "ClaimRevoked",
+      "anonymous": false,
+      "inputs": [
+        { "indexed": true,  "name": "claimId",   "type": "bytes32" },
+        { "indexed": true,  "name": "owner",     "type": "address" },
+        { "indexed": false, "name": "reasonHash","type": "bytes32" },
+        { "indexed": false, "name": "revokedAt", "type": "uint64" }
+      ]
+    },
+    {
+      "type": "event",
+      "name": "ClaimSuperseded",
+      "anonymous": false,
+      "inputs": [
+        { "indexed": true,  "name": "oldClaimId", "type": "bytes32" },
+        { "indexed": true,  "name": "newClaimId", "type": "bytes32" },
+        { "indexed": true,  "name": "owner",      "type": "address" },
+        { "indexed": false, "name": "supersededAt","type": "uint64" }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createClaim",
+      "stateMutability": "nonpayable",
+      "inputs": [
+        { "name": "tenantId",    "type": "bytes32" },
+        { "name": "platform",    "type": "bytes32" },
+        { "name": "accountRef",  "type": "bytes32" },
+        { "name": "urlHash",     "type": "bytes32" },
+        { "name": "contentHash", "type": "bytes32" },
+        { "name": "extraHash",   "type": "bytes32" }
+      ],
+      "outputs": [
+        { "name": "claimId", "type": "bytes32" }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "revokeClaim",
+      "stateMutability": "nonpayable",
+      "inputs": [
+        { "name": "claimId",    "type": "bytes32" },
+        { "name": "reasonHash", "type": "bytes32" }
+      ],
+      "outputs": []
+    },
+    {
+      "type": "function",
+      "name": "supersedeClaim",
+      "stateMutability": "nonpayable",
+      "inputs": [
+        { "name": "oldClaimId", "type": "bytes32" },
+        { "name": "newClaimId", "type": "bytes32" }
+      ],
+      "outputs": []
+    }
+  ],
+  "SocialAccountRegistry": [
+    {
+      "type": "event",
+      "name": "AccountLinked",
+      "anonymous": false,
+      "inputs": [
+        { "indexed": true,  "name": "tenantId",   "type": "bytes32" },
+        { "indexed": true,  "name": "owner",      "type": "address" },
+        { "indexed": false, "name": "platform",   "type": "bytes32" },
+        { "indexed": false, "name": "accountRef", "type": "bytes32" },
+        { "indexed": false, "name": "accountUrlHash", "type": "bytes32" },
+        { "indexed": false, "name": "linkedAt",   "type": "uint64" }
+      ]
+    },
+    {
+      "type": "event",
+      "name": "AccountAttested",
+      "anonymous": false,
+      "inputs": [
+        { "indexed": true,  "name": "tenantId",   "type": "bytes32" },
+        { "indexed": true,  "name": "owner",      "type": "address" },
+        { "indexed": false, "name": "platform",   "type": "bytes32" },
+        { "indexed": false, "name": "accountRef", "type": "bytes32" },
+        { "indexed": false, "name": "proofHash",  "type": "bytes32" },
+        { "indexed": false, "name": "level",      "type": "uint8" },
+        { "indexed": false, "name": "expiresAt",  "type": "uint64" }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "linkAccount",
+      "stateMutability": "nonpayable",
+      "inputs": [
+        { "name": "tenantId", "type": "bytes32" },
+        { "name": "platform", "type": "bytes32" },
+        { "name": "accountRef", "type": "bytes32" },
+        { "name": "accountUrlHash", "type": "bytes32" }
+      ],
+      "outputs": []
+    },
+    {
+      "type": "function",
+      "name": "attestAccount",
+      "stateMutability": "nonpayable",
+      "inputs": [
+        { "name": "tenantId", "type": "bytes32" },
+        { "name": "platform", "type": "bytes32" },
+        { "name": "accountRef", "type": "bytes32" },
+        { "name": "proofHash", "type": "bytes32" },
+        { "name": "level", "type": "uint8" },
+        { "name": "expiresAt", "type": "uint64" }
+      ],
+      "outputs": []
+    }
+  ]
+}
