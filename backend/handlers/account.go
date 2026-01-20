@@ -1,70 +1,132 @@
 package handlers
 
 import (
+	"database/sql"
 	"encoding/json"
 	"net/http"
 
-	"github.com/google/uuid"
 	"github.com/gorilla/mux"
+	"linkchain-baas/models"
+	"linkchain-baas/repository"
 )
 
-// RegisterAccountRoutes 注册 Account 路由
+// RegisterAccountRoutes 注册社交账号路由
 func RegisterAccountRoutes(router *mux.Router) {
-	router.HandleFunc("/api/v1/accounts/link", LinkAccount).Methods(http.MethodPost)
-	router.HandleFunc("/api/v1/accounts/{accountId}/challenge", GetChallenge).Methods(http.MethodPost)
-	router.HandleFunc("/api/v1/accounts/{accountId}/verify", VerifyAccount).Methods(http.MethodPost)
+	router.HandleFunc("/api/v1/accounts", ListAccounts).Methods(http.MethodGet)
+	router.HandleFunc("/api/v1/accounts", CreateAccount).Methods(http.MethodPost)
+	router.HandleFunc("/api/v1/accounts/{accountId}", DeleteAccount).Methods(http.MethodDelete)
 }
 
-// LinkAccount 绑定社交账号
-func LinkAccount(w http.ResponseWriter, r *http.Request) {
-	var req map[string]interface{}
-	json.NewDecoder(r.Body).Decode(&req)
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusCreated)
-
-	response := map[string]interface{}{
-		"account": map[string]interface{}{
-			"id":           "acc_" + uuid.New().String(),
-			"platform":     req["platform"],
-			"handle":       req["handle"],
-			"accountUrl":   req["accountUrl"],
-			"verifyLevel":  "UNVERIFIED",
-		},
+// ListAccounts 获取当前用户的所有社交账号
+func ListAccounts(w http.ResponseWriter, r *http.Request) {
+	userID := r.Context().Value("userID")
+	if userID == nil {
+		respondError(w, http.StatusUnauthorized, "未登录")
+		return
 	}
-	json.NewEncoder(w).Encode(response)
-}
 
-// GetChallenge 获取账号验证挑战
-func GetChallenge(w http.ResponseWriter, r *http.Request) {
-	_ = mux.Vars(r)["accountId"] // accountID 已声明但暂不使用，先用 _ 表示
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-
-	response := map[string]interface{}{
-		"challenge": map[string]interface{}{
-			"type":         "TEXT",
-			"code":         "LC-VERIFY-" + uuid.New().String(),
-			"instructions": "Place this code in your account bio or a pinned post",
-			"expiresAt":    "2026-01-18T00:00:00Z",
-		},
+	accounts, err := accountRepo.GetByUserID(userID.(string))
+	if err != nil {
+		respondError(w, http.StatusInternalServerError, "服务器错误")
+		return
 	}
-	json.NewEncoder(w).Encode(response)
+
+	accountResponses := make([]map[string]interface{}, 0)
+	for _, acc := range accounts {
+		platformUsername := ""
+		if acc.PlatformUsername.Valid {
+			platformUsername = acc.PlatformUsername.String
+		}
+		accountResponses = append(accountResponses, map[string]interface{}{
+			"id":               acc.ID,
+			"platformId":       acc.PlatformID,
+			"platformUrl":      acc.PlatformURL,
+			"platformUsername": platformUsername,
+			"isVerified":       acc.IsVerified,
+			"displayOrder":     acc.DisplayOrder,
+			"createdAt":        acc.CreatedAt.Format("2006-01-02T15:04:05Z"),
+		})
+	}
+
+	respondJSON(w, http.StatusOK, models.APIResponse{
+		Success: true,
+		Data:    accountResponses,
+	})
 }
 
-// VerifyAccount 验证账号
-func VerifyAccount(w http.ResponseWriter, r *http.Request) {
+// CreateAccount 创建社交账号
+func CreateAccount(w http.ResponseWriter, r *http.Request) {
+	userID := r.Context().Value("userID")
+	if userID == nil {
+		respondError(w, http.StatusUnauthorized, "未登录")
+		return
+	}
+
+	var req models.CreateAccountRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		respondError(w, http.StatusBadRequest, "无效的请求参数")
+		return
+	}
+
+	if req.PlatformID == "" || req.PlatformURL == "" {
+		respondError(w, http.StatusBadRequest, "平台和链接不能为空")
+		return
+	}
+
+	// 获取现有账号数量，用于设置顺序
+	existingAccounts, _ := accountRepo.GetByUserID(userID.(string))
+	displayOrder := len(existingAccounts)
+
+	account := &models.SocialAccount{
+		ID:               repository.GenerateID("acc"),
+		UserID:           userID.(string),
+		PlatformID:       req.PlatformID,
+		PlatformURL:      req.PlatformURL,
+		PlatformUsername: sql.NullString{String: req.PlatformUsername, Valid: req.PlatformUsername != ""},
+		IsVerified:       false,
+		DisplayOrder:     displayOrder,
+	}
+
+	if err := accountRepo.Create(account); err != nil {
+		respondError(w, http.StatusInternalServerError, "创建失败")
+		return
+	}
+
+	platformUsername := ""
+	if account.PlatformUsername.Valid {
+		platformUsername = account.PlatformUsername.String
+	}
+
+	respondJSON(w, http.StatusCreated, models.APIResponse{
+		Success: true,
+		Data: map[string]interface{}{
+			"id":               account.ID,
+			"platformId":       account.PlatformID,
+			"platformUrl":      account.PlatformURL,
+			"platformUsername": platformUsername,
+			"isVerified":       account.IsVerified,
+		},
+		Message: "添加成功",
+	})
+}
+
+// DeleteAccount 删除社交账号
+func DeleteAccount(w http.ResponseWriter, r *http.Request) {
+	userID := r.Context().Value("userID")
+	if userID == nil {
+		respondError(w, http.StatusUnauthorized, "未登录")
+		return
+	}
+
 	accountID := mux.Vars(r)["accountId"]
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-
-	response := map[string]interface{}{
-		"verified": true,
-		"accountId": accountID,
-		"verifyLevel": "VERIFIED",
-		"verifiedAt": "2026-01-16T12:00:00Z",
+	if err := accountRepo.Delete(accountID, userID.(string)); err != nil {
+		respondError(w, http.StatusInternalServerError, "删除失败")
+		return
 	}
-	json.NewEncoder(w).Encode(response)
+
+	respondJSON(w, http.StatusOK, models.APIResponse{
+		Success: true,
+		Message: "删除成功",
+	})
 }

@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import Modal from './Modal';
 
 interface ClaimCardProps {
   claimId: string;
@@ -15,6 +16,19 @@ const ClaimCard: React.FC<ClaimCardProps> = ({
   timestamp,
   txHash,
 }) => {
+  // Modal 状态
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalConfig, setModalConfig] = useState<{
+    title: string;
+    message: string;
+    type: 'success' | 'error' | 'warning' | 'confirm';
+  }>({ title: '', message: '', type: 'success' });
+  
+  const showModal = (config: typeof modalConfig) => {
+    setModalConfig(config);
+    setModalOpen(true);
+  };
+  
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'CONFIRMED':
@@ -26,6 +40,22 @@ const ClaimCard: React.FC<ClaimCardProps> = ({
       default:
         return '#95a5a6';
     }
+  };
+
+  const handleDownload = () => {
+    showModal({
+      title: '下载证书',
+      message: '证书下载功能即将上线',
+      type: 'success'
+    });
+  };
+
+  const handleViewDetails = () => {
+    showModal({
+      title: '声明详情',
+      message: `声明 ID: ${claimId}\n链接: ${url}\n状态: ${status}\n时间: ${new Date(timestamp).toLocaleString('zh-CN')}${txHash ? '\n交易哈希: ' + txHash : ''}`,
+      type: 'success'
+    });
   };
 
   return (
@@ -54,9 +84,17 @@ const ClaimCard: React.FC<ClaimCardProps> = ({
       </div>
 
       <div className="claim-actions">
-        <button onClick={() => alert('Download certificate')}>Download</button>
-        <button onClick={() => alert('View details')}>Details</button>
+        <button onClick={handleDownload}>下载</button>
+        <button onClick={handleViewDetails}>详情</button>
       </div>
+      
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={modalConfig.title}
+        message={modalConfig.message}
+        type={modalConfig.type}
+      />
     </div>
   );
 };

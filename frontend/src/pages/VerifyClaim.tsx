@@ -1,33 +1,64 @@
 import React, { useState } from 'react';
+import Modal from '../components/Modal';
+import { useAuth } from '../contexts/AuthContext';
+import userStorage from '../utils/userStorage';
 
 const VerifyClaim: React.FC = () => {
+  const { user } = useAuth();
   const [url, setUrl] = useState('');
   const [results, setResults] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+  
+  // Modal 状态
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalConfig, setModalConfig] = useState<{
+    title: string;
+    message: string;
+    type: 'success' | 'error' | 'warning' | 'confirm';
+  }>({ title: '', message: '', type: 'success' });
+  
+  const showModal = (config: typeof modalConfig) => {
+    setModalConfig(config);
+    setModalOpen(true);
+  };
 
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      const response = await fetch('/api/v1/verify', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ url }),
-      });
+      // 使用用户特定存储查找匹配的声明
+      const claims = user?.id ? userStorage.getClaims(user.id) : [];
+      
+      const matchingClaims = claims.filter((c: any) => 
+        c.url === url || c.url.includes(url) || url.includes(c.url)
+      );
 
-      if (response.ok) {
-        const data = await response.json();
-        setResults(data);
+      if (matchingClaims.length > 0) {
+        setResults({
+          verified: true,
+          claims: matchingClaims.map((c: any) => ({
+            claimId: c.id,
+            owner: '当前用户',
+            status: c.onChain ? '已上链' : '待上链',
+            timestamp: c.createdAt
+          }))
+        });
       } else {
-        alert('No claims found for this URL');
+        showModal({
+          title: '未找到记录',
+          message: '未找到此链接的声明记录',
+          type: 'warning'
+        });
         setResults(null);
       }
     } catch (error) {
       console.error('Error:', error);
-      alert('Error verifying URL');
+      showModal({
+        title: '验证失败',
+        message: '验证失败，请重试',
+        type: 'error'
+      });
     } finally {
       setLoading(false);
     }
@@ -35,10 +66,10 @@ const VerifyClaim: React.FC = () => {
 
   return (
     <div className="verify-claim">
-      <h2>Verify Claim</h2>
+      <h2>验证链接</h2>
       <form onSubmit={handleVerify}>
         <div className="form-group">
-          <label htmlFor="verify-url">URL to verify:</label>
+          <label htmlFor="verify-url">输入要验证的链接：</label>
           <input
             id="verify-url"
             type="url"
@@ -49,27 +80,35 @@ const VerifyClaim: React.FC = () => {
           />
         </div>
         <button type="submit" disabled={loading}>
-          {loading ? 'Verifying...' : 'Verify'}
+          {loading ? '验证中...' : '验证'}
         </button>
       </form>
 
       {results && (
         <div className="results">
-          <h3>Verification Results</h3>
+          <h3>验证结果</h3>
           <div className="result-item">
-            <p><strong>Verified:</strong> {results.verified ? 'Yes' : 'No'}</p>
-            <p><strong>Claims Found:</strong> {results.claims?.length || 0}</p>
+            <p><strong>是否已验证：</strong> {results.verified ? '是 ✓' : '否'}</p>
+            <p><strong>找到声明数：</strong> {results.claims?.length || 0}</p>
             {results.claims && results.claims.map((claim: any, idx: number) => (
               <div key={idx} className="claim-details">
-                <p><strong>Claim ID:</strong> {claim.claimId}</p>
-                <p><strong>Owner:</strong> {claim.owner}</p>
-                <p><strong>Status:</strong> {claim.status}</p>
-                <p><strong>Timestamp:</strong> {claim.timestamp}</p>
+                <p><strong>声明 ID：</strong> {claim.claimId}</p>
+                <p><strong>所有者：</strong> {claim.owner}</p>
+                <p><strong>状态：</strong> {claim.status}</p>
+                <p><strong>时间戳：</strong> {new Date(claim.timestamp).toLocaleString('zh-CN')}</p>
               </div>
             ))}
           </div>
         </div>
       )}
+      
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={modalConfig.title}
+        message={modalConfig.message}
+        type={modalConfig.type}
+      />
     </div>
   );
 };

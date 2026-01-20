@@ -2,6 +2,11 @@ const hre = require("hardhat");
 
 async function main() {
   console.log("Deploying LinkChain smart contracts...");
+  
+  // 获取部署账户
+  const [deployer] = await hre.ethers.getSigners();
+  console.log("Deploying contracts with account:", deployer.address);
+  console.log("Account balance:", (await hre.ethers.provider.getBalance(deployer.address)).toString());
 
   // 部署 ProfileRegistry
   console.log("\n1. Deploying ProfileRegistry...");

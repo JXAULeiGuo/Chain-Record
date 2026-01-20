@@ -1,8 +1,8 @@
 {
-  "profileRegistry": "0xF787504f145c21645ad50430393c215d57C36C8f",
-  "socialAccountRegistry": "0x3544aF986b87aE8C431dD0f3A63c0e46229723BD",
-  "contentClaimRegistry": "0x10ca003108119437d56C6f4f6269ABB33e1C358f",
-  "timestamp": "2026-01-17T07:56:49.120Z",
+  "profileRegistry": "0x531C674D774CdC7b73D439B0cB352863826e46f7",
+  "socialAccountRegistry": "0xa3E104a76e0E1f8EaFAC46056996C0d4eA1e4AD7",
+  "contentClaimRegistry": "0x3443886b335f16dB5Cd92B6FA0829e889F53797c",
+  "timestamp": "2026-01-17T12:45:30.755Z",
   "network": "localhost",
   "chainId": 20260116
 }
